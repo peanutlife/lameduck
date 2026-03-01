@@ -1,3 +1,3 @@
 pub mod ntfy;
 
-// Notifications — implemented in Phase 8
+pub use ntfy::NtfyNotifier;
