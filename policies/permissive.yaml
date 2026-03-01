@@ -1,0 +1,87 @@
+version: "1.0"
+mode: permissive
+
+accounts:
+  gmail:
+    provider: google
+    allowed_scopes:
+      - gmail.readonly
+      - gmail.send
+      - gmail.modify
+      - gmail.labels
+    denied_scopes:
+      - gmail.delete
+      - gmail.settings
+    rules:
+      - action: messages.list
+        verdict: ALLOW
+      - action: messages.get
+        verdict: ALLOW
+      - action: messages.send
+        verdict: ALLOW
+        rate_limit: 50/hour
+      - action: messages.modify
+        verdict: ALLOW
+      - action: messages.delete
+        verdict: DENY
+      - action: messages.batchDelete
+        verdict: DENY
+      - action: messages.trash
+        verdict: ALLOW
+
+  drive:
+    provider: google
+    allowed_scopes:
+      - drive.readonly
+      - drive.file
+    denied_scopes:
+      - drive.appdata
+    rules:
+      - action: files.list
+        verdict: ALLOW
+      - action: files.get
+        verdict: ALLOW
+      - action: files.create
+        verdict: ALLOW
+      - action: files.update
+        verdict: ALLOW
+      - action: files.delete
+        verdict: DENY
+
+  calendar:
+    provider: google
+    allowed_scopes:
+      - calendar.readonly
+      - calendar.events
+    denied_scopes: []
+    rules:
+      - action: events.list
+        verdict: ALLOW
+      - action: events.get
+        verdict: ALLOW
+      - action: events.insert
+        verdict: ALLOW
+      - action: events.update
+        verdict: ALLOW
+      - action: events.delete
+        verdict: DENY
+
+proxy:
+  host: 127.0.0.1
+  port: 9147
+  dashboard_port: 9148
+  tls: false
+  log_level: info
+  audit_log: ~/.lameduck/audit.log
+
+vault:
+  encryption: AES-256-GCM
+  key_derivation: argon2id
+  path: ~/.lameduck/vault/
+
+notifications:
+  push: true
+  alert_on:
+    - DENY
+    - rate_limit_exceeded
+    - unknown_agent
